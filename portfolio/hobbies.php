@@ -7,7 +7,6 @@ $music = [
         'detail' => 'Israel Mbonyi',
         'image' => 'intashyo.webp',
         'alt' => 'Intashyo album artwork',
-        'theme' => 'gospel',
     ],
     [
         'category' => 'Asian pop',
@@ -15,15 +14,13 @@ $music = [
         'detail' => 'Tohoshinki',
         'image' => 'tohoshinki.webp',
         'alt' => 'Tohoshinki album artwork',
-        'theme' => 'pop',
     ],
     [
-        'category' => 'Exceptional',
+        'category' => 'Japanese pop',
         'title' => 'HELP EVER HURT NEVER',
         'detail' => 'Fujii Kaze',
         'image' => 'music-discovery.webp',
         'alt' => 'Black and white portrait artwork',
-        'theme' => 'discovery',
     ],
 ];
 $documentaries = [
@@ -86,144 +83,20 @@ $books = [
 function hobbyEscape(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
+
+$title = 'Hobbies';
+$description = 'Albums, documentaries, books, and drumming from Jean Michel Mugabe’s life outside software.';
+require __DIR__ . '/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore Jean Michel Mugabe's interests in music, documentaries, drumming, and books.">
-  <title>Hobbies | Jean Michel Mugabe</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="assets/css/hobbies.css">
-</head>
-<body class="site-body hobbies-page">
-  <?php require __DIR__ . '/includes/nav.php'; ?>
-  <main id="top">
-    <section class="hobby-hero" aria-labelledby="hobbies-title">
-      <div class="hobby-container hobby-hero-grid">
-        <div class="hobby-hero-copy">
-          <p class="hobby-kicker"><span class="hobby-signal" aria-hidden="true"></span> Beyond the code</p>
-          <h1 id="hobbies-title">There's more to me <em>than code.</em></h1>
-          <p class="hobby-lead">Outside of software development, my hobbies include watching documentaries, exploring different kinds of music, playing drums, and reading books.</p>
-          <div class="hobby-jump-links" aria-label="Explore hobbies">
-            <a href="#music">Music <span aria-hidden="true">↗</span></a>
-            <a href="#documentaries">Documentaries <span aria-hidden="true">↗</span></a>
-            <a href="#reading">Books <span aria-hidden="true">↗</span></a>
-            <a href="#drumming">Drumming <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="hobby-hero-art" aria-hidden="true">
-          <div class="hobby-orbit hobby-orbit-a"></div>
-          <div class="hobby-orbit hobby-orbit-b"></div>
-          <span class="hobby-hero-symbol hobby-symbol-music">♫</span>
-          <span class="hobby-hero-symbol hobby-symbol-book">✦</span>
-          <div class="hobby-hero-center">
-            <span>Curiosity</span>
-            <strong>outside<br>the editor<span class="hobby-period">.</span></strong>
-          </div>
-          <span class="hobby-sticker hobby-sticker-top">PLAY / READ / DISCOVER</span>
-          <span class="hobby-sticker hobby-sticker-bottom">MORE THAN ONE INTEREST</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="hobby-section hobby-music-section" id="music" aria-labelledby="music-heading">
-      <div class="hobby-container">
-        <div class="hobby-section-header">
-          <div>
-            <p class="hobby-section-number">01 / MUSIC</p>
-            <h2 id="music-heading">Different sounds. <span>Same curiosity.</span></h2>
-            <p>Music is one of my favourite ways to explore different cultures, styles, and moods.</p>
-          </div>
-          <span class="hobby-header-note">WHAT I'M INTO <span aria-hidden="true">↘</span></span>
-        </div>
-        <div class="hobby-music-grid">
-          <?php foreach ($music as $item): ?>
-            <article class="hobby-music-card hobby-theme-<?= hobbyEscape($item['theme']) ?>">
-              <div class="hobby-music-art">
-                <img src="assets/images/hobbies/<?= hobbyEscape($item['image']) ?>" alt="<?= hobbyEscape($item['alt']) ?>" loading="lazy" decoding="async" width="544" height="544">
-              </div>
-              <div class="hobby-music-info">
-                <span class="hobby-category-label"><?= hobbyEscape($item['category']) ?></span>
-                <h3><?= hobbyEscape($item['title']) ?></h3>
-                <p><?= hobbyEscape($item['detail']) ?></p>
-              </div>
-              <span class="hobby-card-index" aria-hidden="true">♪</span>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      </div>
-    </section>
-
-    <section class="hobby-section hobby-docs-section" id="documentaries" aria-labelledby="docs-heading">
-      <div class="hobby-container">
-        <div class="hobby-section-header">
-          <div>
-            <p class="hobby-section-number">02 / DOCUMENTARIES</p>
-            <h2 id="docs-heading">Stories worth <span>watching.</span></h2>
-            <p>I enjoy documentaries about technology, the people behind it, and the ideas that change what we can build.</p>
-          </div>
-          <span class="hobby-header-note">ON SCREEN <span aria-hidden="true">↘</span></span>
-        </div>
-        <div class="hobby-docs-grid">
-          <?php foreach ($documentaries as $item): ?>
-            <article class="hobby-doc-card">
-              <div class="hobby-doc-art">
-                <img src="assets/images/hobbies/<?= hobbyEscape($item['image']) ?>" alt="<?= hobbyEscape($item['alt']) ?>" loading="lazy" decoding="async" width="515" height="388">
-              </div>
-              <div class="hobby-doc-info">
-                <span><?= hobbyEscape($item['category']) ?></span>
-                <h3><?= hobbyEscape($item['title']) ?></h3>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      </div>
-    </section>
-
-    <section class="hobby-section hobby-reading-section" id="reading" aria-labelledby="books-heading">
-      <div class="hobby-container">
-        <div class="hobby-section-header">
-          <div>
-            <p class="hobby-section-number">03 / READING</p>
-            <h2 id="books-heading">On my <span>bookshelf.</span></h2>
-            <p>From computing and programming to languages, here are books from my personal library.</p>
-          </div>
-          <span class="hobby-header-note">THE READING SHELF <span aria-hidden="true">↘</span></span>
-        </div>
-        <div class="hobby-books-grid">
-          <?php foreach ($books as $item): ?>
-            <article class="hobby-book-card">
-              <div class="hobby-book-cover">
-                <img src="assets/images/hobbies/<?= hobbyEscape($item['image']) ?>" alt="<?= hobbyEscape($item['alt']) ?>" loading="lazy" decoding="async" width="328" height="424">
-              </div>
-              <span class="hobby-book-topic"><?= hobbyEscape($item['category']) ?></span>
-              <h3><?= hobbyEscape($item['title']) ?></h3>
-              <p><?= hobbyEscape($item['edition']) ?></p>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      </div>
-    </section>
-
-    <section class="hobby-container hobby-drumming-section" id="drumming" aria-labelledby="drums-heading">
-      <div class="hobby-drumming-panel">
-        <div class="hobby-drum-mark" aria-hidden="true">🥁</div>
-        <div>
-          <p class="hobby-section-number">04 / RHYTHM</p>
-          <h2 id="drums-heading">And sometimes, I <em>make the beat.</em></h2>
-          <p>Playing drums is another way I enjoy music, away from the screen.</p>
-        </div>
-        <span class="hobby-drum-decoration" aria-hidden="true">♪ ♪ ♫</span>
-      </div>
-    </section>
-  </main>
-  <footer class="hobby-footer">
-    <div class="hobby-container hobby-footer-inner">
-      <p>Made with curiosity. <span>© <?= date('Y') ?> Jean Michel Mugabe</span></p>
-      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-    </div>
-  </footer>
-</body>
-</html>
+<main id="main" class="wrap">
+  <header class="page-intro"><p class="kicker"><span></span>Outside work</p><h1>Hobbies<span class="period">.</span></h1><p>I play drums, listen to music, and read about computing and languages. These are a few records, films, and books from my collection.</p>
+    <nav class="resource-links" aria-label="Hobby sections"><a class="line-link" href="#music">Music</a><a class="line-link" href="#documentaries">Documentaries</a><a class="line-link" href="#reading">Books</a><a class="line-link" href="#drumming">Drumming</a></nav>
+  </header>
+  <?php foreach (['music' => ['Music', $music], 'documentaries' => ['Documentaries', $documentaries], 'reading' => ['Books', $books]] as $id => [$heading, $items]): ?>
+    <section id="<?= $id ?>" class="collection"><h2><?= $heading ?></h2><div class="shelf">
+      <?php foreach ($items as $item): ?><article><div class="shelf-art"><img src="assets/images/hobbies/<?= hobbyEscape($item['image']) ?>" alt="<?= hobbyEscape($item['alt']) ?>" loading="lazy"></div><p class="meta"><?= hobbyEscape($item['category']) ?></p><h3><?= hobbyEscape($item['title']) ?></h3><?php if (isset($item['detail']) || isset($item['edition'])): ?><p><?= hobbyEscape($item['detail'] ?? $item['edition']) ?></p><?php endif; ?></article><?php endforeach; ?>
+    </div></section>
+  <?php endforeach; ?>
+  <section id="drumming" class="resume-section"><h2>Drumming</h2><p>Playing drums is how I spend time with music away from a screen.</p></section>
+</main>
+<?php require __DIR__ . '/includes/footer.php'; ?>

@@ -1,6 +1,4 @@
 "use strict";
-// Free, browser-only semantic ranking: no model prompts sent to paid inference APIs.
-// First use downloads Transformers.js and a public sentence-embedding model.
 
 const PROJECTS = [
   {
@@ -16,7 +14,7 @@ const PROJECTS = [
     description: 'Physics and astronomy software begun in 2023, with gravitational force, acceleration, escape velocity and energy calculations in Python and FastAPI, plus a Node.js application API.',
     details: 'Python, FastAPI, Node.js, scientific computing, astronomy, physics, gravitation, REST API, mathematics, software architecture',
     skills: ['Python', 'FastAPI', 'Node.js', 'Astronomy', 'REST API'],
-    url: 'projects.php',
+    url: 'projects.php#gravity',
     terms: { Python: ['python'], FastAPI: ['fastapi', 'rest api', 'api', 'backend'], 'Node.js': ['node', 'javascript'], Astronomy: ['astronomy', 'celestial', 'space', 'physics', 'scientific', 'gravity'], Mathematics: ['math', 'simulation', 'calculations'] },
   },
   {
@@ -25,7 +23,7 @@ const PROJECTS = [
     details: 'C programming, CSV file parser, low level systems, memory management, pointers, file input and output, error handling',
     skills: ['C', 'File I/O', 'Parsing', 'Memory management'],
     url: 'https://github.com/Jean2002mug/csv-parser-c',
-    terms: { C: ['c language', 'c programming', 'systems programming', 'low level'], Parsing: ['parser', 'parsing', 'csv', 'data format'], 'File I/O': ['file', 'read', 'write', 'input output'], 'Memory management': ['memory', 'pointers'] },
+    terms: { C: ['c', 'c language', 'c programming', 'systems programming', 'low level'], Parsing: ['parser', 'parsing', 'csv', 'data format'], 'File I/O': ['file', 'read', 'write', 'input output'], 'Memory management': ['memory', 'pointers'] },
   },
   {
     title: 'Authors and Book Publisher Data', kind: 'Data analysis',
@@ -36,11 +34,19 @@ const PROJECTS = [
     terms: { Python: ['python'], Pandas: ['pandas', 'dataframe', 'data processing'], Matplotlib: ['matplotlib', 'visualization', 'chart', 'graph'], 'Data analysis': ['data', 'analytics', 'analysis', 'statistics'] },
   },
   {
+    title: 'pytest-qt documentation', kind: 'Open source',
+    description: 'A documentation pull request explaining how a custom timeout affects waitUntil in asynchronous Qt interface tests.',
+    details: 'Python, pytest-qt, Qt, test failures, asynchronous UI testing, technical documentation, open source',
+    skills: ['Python', 'pytest-qt', 'Qt', 'Documentation'],
+    url: 'projects.php#pytest',
+    terms: { Python: ['python'], 'pytest-qt': ['pytest', 'pytest-qt', 'unit testing'], Qt: ['qt', 'ui testing'], Documentation: ['documentation', 'technical writing', 'open source'] },
+  },
+  {
     title: 'Attendify — Junior Software Developer', kind: 'Professional experience',
     description: 'Junior Software Developer experience contributing to childcare SaaS features, PHP and CodeIgniter development, SQL investigation, debugging, testing, and stakeholder support.',
     details: 'PHP, CodeIgniter, SQL, MySQL, MariaDB, database queries, web application, debugging, testing, GitLab, developer collaboration',
     skills: ['PHP', 'CodeIgniter', 'SQL', 'Debugging', 'GitLab'],
-    url: 'about.php',
+    url: 'about.php#work',
     terms: { PHP: ['php', 'backend', 'web app'], CodeIgniter: ['codeigniter', 'framework'], SQL: ['sql', 'mysql', 'mariadb', 'database'], Debugging: ['debug', 'bugs', 'troubleshooting', 'testing'], GitLab: ['gitlab', 'git', 'version control'] },
   },
 ];
@@ -91,7 +97,7 @@ function dot(a, b) {
 async function loadModel() {
   if (!modelPromise) {
     modelPromise = (async () => {
-      statusElement.textContent = 'Downloading the free AI model for local matching. First use may take a minute…';
+      statusElement.textContent = 'Downloading the language model for local matching. First use may take a minute…';
       // Pin the published package version for stable behavior, load only on user action.
       const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
       env.allowLocalModels = false;
@@ -99,7 +105,7 @@ async function loadModel() {
         dtype: 'q8',
         progress_callback: event => {
           if (event.status === 'progress' && Number.isFinite(event.progress)) {
-            statusElement.textContent = `Downloading free model files… ${Math.round(event.progress)}% of current file`;
+            statusElement.textContent = `Downloading model files… ${Math.round(event.progress)}% of current file`;
           }
         },
       });
@@ -155,7 +161,7 @@ function renderCard(item, rank) {
   }
   const link = document.createElement('a');
   link.href = project.url;
-  link.textContent = project.url.endsWith('.php') ? 'View portfolio details ↗' : 'View code on GitHub ↗';
+  link.textContent = project.url.startsWith('https://') ? 'View source code' : 'Read portfolio notes';
   if (project.url.startsWith('https://')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
   card.append(top, title, description, skillList, link);
   return card;
@@ -175,14 +181,17 @@ function showResults(ranked, mode) {
   methodElement.textContent = mode === 'ai'
     ? 'Ranked using on-device AI embeddings plus exact skill matches.'
     : mode === 'quick'
-    ? 'Quick keyword matching only — no AI model was used.'
-    : 'Basic keyword matching only — the AI model could not load.';
+    ? 'Ranked by matching skills and keywords.'
+    : 'Ranked by keyword because the model was unavailable.';
 }
 
 for (const button of document.querySelectorAll('.ai-example')) {
   button.addEventListener('click', () => {
     const radio = form.querySelector(`input[name="mode"][value="${button.dataset.mode}"]`);
-    if (radio) radio.checked = true;
+    if (radio) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change'));
+    }
     questionInput.value = button.dataset.question || '';
     questionInput.focus();
   });
@@ -197,19 +206,28 @@ for (const radio of form.querySelectorAll('input[name="mode"]')) {
 
 basicButton.addEventListener('click', () => {
   const query = questionInput.value.trim();
-  if (query.length < 8) { questionInput.focus(); return; }
+  if (query.length < 8) {
+    statusElement.textContent = 'Enter at least eight characters to search.';
+    questionInput.focus();
+    return;
+  }
   const ranked = keywordRank(query);
   showResults(ranked, 'quick');
-  statusElement.textContent = 'Quick keyword matching complete. This mode does not use AI.';
+  statusElement.textContent = 'Keyword matching complete.';
   hint.textContent = 'No model download needed for this mode.';
-  resultsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  resultsElement.scrollIntoView({ block: 'start' });
 });
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const query = questionInput.value.trim();
-  if (query.length < 8) { questionInput.focus(); return; }
+  if (query.length < 8) {
+    statusElement.textContent = 'Enter at least eight characters to search.';
+    questionInput.focus();
+    return;
+  }
   submitButton.disabled = true;
+  basicButton.disabled = true;
   submitButton.textContent = 'Finding projects…';
   resultsElement.hidden = true;
   let semanticUsed = false;
@@ -223,11 +241,12 @@ form.addEventListener('submit', async event => {
     console.warn('Local AI model unavailable; using keyword matching.', error);
     ranked = keywordRank(query);
     statusElement.textContent = 'The AI model could not load. Showing basic keyword matches instead. Check your internet connection and try again.';
-    hint.textContent = 'Keyword matching is not AI inference. Reload and retry for semantic matching.';
+    hint.textContent = 'You can retry semantic matching when the model is available.';
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent = 'Find matching projects ↗';
+    basicButton.disabled = false;
+    submitButton.textContent = 'Find matching projects';
   }
   showResults(ranked, semanticUsed ? 'ai' : 'fallback');
-  resultsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  resultsElement.scrollIntoView({ block: 'start' });
 });

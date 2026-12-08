@@ -1,23 +1,16 @@
 <?php
-// Shared navigation for every portfolio page.
 $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
-$links = [
-    'index.php' => 'Home',
-    'about.php' => 'About Me',
-    'projects.php' => 'View Projects',
-    'ai.php' => 'AI Matcher',
-    'hobbies.php' => 'Hobbies',
-    'contact.php' => 'Contact',
-];
+$links = ['index.php' => 'Home', 'projects.php' => 'Projects', 'about.php' => 'About', 'ai.php' => 'Project matcher', 'hobbies.php' => 'Hobbies', 'contact.php' => 'Contact'];
 ?>
-<nav class="site-nav" aria-label="Main navigation">
-  <div class="site-nav-inner">
-    <a class="site-brand" href="index.php">JM<span>.</span></a>
-    <div class="site-nav-links">
+<header class="masthead">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.php"><span class="monogram" aria-hidden="true">JM</span>Jean Michel Mugabe</a>
+    <button class="menu-toggle" type="button" hidden aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav id="main-nav" aria-label="Main navigation">
       <?php foreach ($links as $url => $label): ?>
-        <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
-           <?= $currentPage === $url ? 'class="active" aria-current="page"' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></a>
+        <a href="<?= $url ?>" <?= $currentPage === $url ? 'aria-current="page"' : '' ?>><?= $label ?></a>
       <?php endforeach; ?>
-    </div>
+    </nav>
   </div>
-</nav>
+</header>
+<script src="assets/js/menu.js" defer></script>

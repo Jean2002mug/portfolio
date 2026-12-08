@@ -29,6 +29,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['sent'] ?? '') === '1' && !em
     unset($_SESSION['contact_success']);
 }
 
+require_once __DIR__ . '/includes/mail-config.php';
+$smtp = portfolioMailConfig();
+$host = $smtp['SMTP_HOST'];
+$user = $smtp['SMTP_USERNAME'];
+$pass = $smtp['SMTP_PASSWORD'];
+$from = $smtp['SMTP_FROM'];
+$port = (int) $smtp['SMTP_PORT'];
+$autoload = __DIR__ . '/vendor/autoload.php';
+$mailReady = $host && $user && $pass && $from && is_file($autoload);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string) ($_POST['name'] ?? ''));
     $email = trim((string) ($_POST['email'] ?? ''));
@@ -41,24 +51,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($website !== '') {
         // Hidden field is a spam trap. Do not send these messages.
         $success = true;
-    } elseif ($name === '' || strlen($name) > 100 || preg_match('/[\r\n]/', $name)
+    } elseif (!preg_match('/\A[^\r\n]{1,100}\z/u', $name)
         || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254
-        || $message === '' || strlen($message) > 4000) {
+        || !preg_match('/\A.{1,4000}\z/su', $message)) {
         $error = 'Please enter a valid name, email address, and message (up to 4,000 characters).';
     } elseif (time() - (int) ($_SESSION['last_contact_sent'] ?? 0) < 60) {
         $error = 'Please wait one minute before sending another message.';
     } else {
-        // SMTP environment variables must be configured on the PHP host.
-        require_once __DIR__ . '/includes/mail-config.php';
-        $smtp = portfolioMailConfig();
-        $host = $smtp['SMTP_HOST'];
-        $user = $smtp['SMTP_USERNAME'];
-        $pass = $smtp['SMTP_PASSWORD'];
-        $from = $smtp['SMTP_FROM'];
-        $port = (int) $smtp['SMTP_PORT'];
-        $autoload = __DIR__ . '/vendor/autoload.php';
-
-        if (!$host || !$user || !$pass || !$from || !is_file($autoload)) {
+        if (!$mailReady) {
             error_log('Portfolio email unavailable: SMTP settings or PHPMailer not installed.');
             $error = 'The contact form is not configured yet. Please try again later.';
         } else {
@@ -87,61 +87,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             } catch (Throwable $exception) {
                 error_log('Portfolio email delivery failed: ' . $exception->getMessage());
-                $error = 'Your message could not be sent right now. Please try again later.';
+                $error = 'Delivery failed. Your message is still here. You can retry or reach me on LinkedIn.';
             }
         }
     }
 }
+
+$title = 'Contact';
+$description = 'Contact Jean Michel Mugabe about a software development role or a project.';
+require __DIR__ . '/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact | Jean Michel Mugabe</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body class="site-body">
-  <?php require __DIR__ . '/includes/nav.php'; ?>
-  <main class="simple-main">
-    <section class="simple-panel">
-      <p class="eyebrow">Get in touch</p>
-      <h1>Contact Me</h1>
-      <p>Have a question or want to discuss an opportunity? Send me a message using the form below.</p>
-      <?php if ($success): ?>
-        <p class="form-notice" role="status">Thank you for your message.</p>
-      <?php elseif ($error !== ''): ?>
-        <p class="form-notice form-error" role="alert"><?= escapeHtml($error) ?></p>
-      <?php endif; ?>
-      <form action="contact.php" method="post" class="form-grid">
+<main id="main" class="wrap">
+  <header class="page-intro"><p class="kicker"><span></span>Correspondence</p><h1>Get in touch<span class="period">.</span></h1><p>For software development roles, project questions, or a conversation about my work.</p></header>
+  <div class="tool-layout">
+    <section aria-labelledby="message-title"><h2 id="message-title">Send a message</h2>
+      <?php if ($success): ?><p class="notice" role="status">Thank you. Your message has been received.</p>
+      <?php elseif ($error !== ''): ?><p class="notice error" role="alert"><?= escapeHtml($error) ?></p><?php endif; ?>
+      <?php if ($mailReady): ?>
+      <form action="contact.php" method="post">
         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['contact_csrf']) ?>">
-        <div class="honeypot" aria-hidden="true">
-          <label for="website">Leave this field empty</label>
-          <input type="text" id="website" name="website" autocomplete="off" tabindex="-1">
-        </div>
-        <div class="form-field">
-          <label for="name">Your Name</label>
-          <input type="text" id="name" name="name" required maxlength="100" autocomplete="name" value="<?= escapeHtml($name) ?>">
-        </div>
-        <div class="form-field">
-          <label for="email">Your Email</label>
-          <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" value="<?= escapeHtml($email) ?>">
-        </div>
-        <div class="form-field">
-          <label for="message">Message</label>
-          <textarea id="message" name="message" required maxlength="4000" rows="6"><?= escapeHtml($message) ?></textarea>
-        </div>
-        <button class="form-submit" type="submit">Send Message ↗</button>
+        <div class="honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" autocomplete="off" tabindex="-1"></div>
+        <div class="field-pair"><label>Your name<input type="text" name="name" maxlength="100" autocomplete="name" required value="<?= escapeHtml($name) ?>"></label>
+        <label>Email address<input type="email" name="email" maxlength="254" autocomplete="email" required value="<?= escapeHtml($email) ?>"></label></div>
+        <label class="field-label" for="message">Message</label><textarea id="message" name="message" rows="6" maxlength="4000" required><?= escapeHtml($message) ?></textarea>
+        <button class="button" type="submit">Send message</button>
       </form>
-      <div class="contact-social-only">
-        <h2>Social Platforms Only</h2>
-        <p>Find me on these platforms:</p>
-        <div class="social-links">
-          <a href="https://www.linkedin.com/in/jean-mugabe-403383257" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="https://github.com/Jean2002mug" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        </div>
-      </div>
+      <?php else: ?><p>The contact form is currently unavailable. You can <a class="line-link" href="https://www.linkedin.com/in/jean-mugabe-403383257">message me on LinkedIn</a>.</p><?php endif; ?>
     </section>
-  </main>
-</body>
-</html>
+    <aside><h2>Profiles</h2><p><a class="line-link" href="https://www.linkedin.com/in/jean-mugabe-403383257">LinkedIn</a></p><p><a class="line-link" href="https://github.com/Jean2002mug">GitHub</a></p></aside>
+  </div>
+</main>
+<?php require __DIR__ . '/includes/footer.php'; ?>
