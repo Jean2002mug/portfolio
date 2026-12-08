@@ -8,7 +8,7 @@
   <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> | Jean Michel Mugabe</title>
   <link rel="icon" href="assets/monogram.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/hedvig-letters-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <style><?php readfile(__DIR__ . '/../style.css'); ?></style>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>

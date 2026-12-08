@@ -13,4 +13,4 @@ $links = ['index.php' => 'Home', 'projects.php' => 'Projects', 'about.php' => 'A
     </nav>
   </div>
 </header>
-<script src="assets/js/menu.js" defer></script>
+<script><?php readfile(__DIR__ . '/../assets/js/menu.js'); ?></script>
