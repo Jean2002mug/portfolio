@@ -1,47 +1,44 @@
 "use strict";
 
-const PROJECTS = [
-  {
-    title: 'Sightreading App', kind: 'Desktop application',
-    description: 'A collaborative Java and JavaFX desktop application for musical sight reading. Includes MIDI keyboard input, generated exercises, feedback, debugging and JUnit tests.',
+const matchingProfiles = {
+  airseparator: {
+    terms: { 'C++': ['c++20', 'cpp'], Aviation: ['air separator', 'aircraft', 'aviation', 'airspace', 'separation', 'flight simulator'], Mapping: ['map', 'maps', 'mapping'], 'REST API': ['rest', 'api'] },
+  },
+  matoslog: {
+    terms: { Expo: ['expo'], 'React Native': ['react native', 'mobile', 'ios', 'android'], 'Workout logging': ['workout', 'workouts', 'fitness', 'exercise'], SQLite: ['sqlite', 'offline', 'local storage'], Jest: ['jest'] },
+  },
+  'freshera-finder': {
+    terms: { Gemini: ['gemini', 'generative ai'], 'ASP.NET Core': ['asp.net', '.net', 'dotnet'], 'Recommendation API': ['freshera find', 'recommendation', 'recommendations', 'fresh produce'], 'Model evaluation': ['evaluation', 'structured json', 'structured output'] },
+  },
+  sightreading: {
     details: 'Java, JavaFX, object oriented programming, MIDI, music education, unit testing, JUnit, desktop interface, Git',
     skills: ['Java', 'JavaFX', 'MIDI', 'JUnit', 'Desktop UI'],
     url: 'https://github.com/Jean2002mug/Sightreading-app',
     terms: { Java: ['java', 'object oriented'], JavaFX: ['javafx', 'gui', 'user interface', 'desktop'], MIDI: ['midi', 'music', 'musician'], JUnit: ['junit', 'testing', 'automated test', 'unit test'] },
   },
-  {
-    title: 'Gravity Calculator', kind: 'Scientific software',
-    description: 'Physics and astronomy software begun in 2023, with gravitational force, acceleration, escape velocity and energy calculations in Python and FastAPI, plus a Node.js application API.',
+  gravity: {
     details: 'Python, FastAPI, Node.js, scientific computing, astronomy, physics, gravitation, REST API, mathematics, software architecture',
     skills: ['Python', 'FastAPI', 'Node.js', 'Astronomy', 'REST API'],
-    url: 'projects.php#gravity',
     terms: { Python: ['python'], FastAPI: ['fastapi', 'rest api', 'api', 'backend'], 'Node.js': ['node', 'javascript'], Astronomy: ['astronomy', 'celestial', 'space', 'physics', 'scientific', 'gravity'], Mathematics: ['math', 'simulation', 'calculations'] },
   },
-  {
-    title: 'CSV Parser in C', kind: 'Systems programming',
-    description: 'A CSV parser written in C for reading, parsing and writing structured records with file I/O, manual memory management and error handling.',
+  'csv-parser': {
     details: 'C programming, CSV file parser, low level systems, memory management, pointers, file input and output, error handling',
     skills: ['C', 'File I/O', 'Parsing', 'Memory management'],
     url: 'https://github.com/Jean2002mug/csv-parser-c',
     terms: { C: ['c', 'c language', 'c programming', 'systems programming', 'low level'], Parsing: ['parser', 'parsing', 'csv', 'data format'], 'File I/O': ['file', 'read', 'write', 'input output'], 'Memory management': ['memory', 'pointers'] },
   },
-  {
-    title: 'Authors and Book Publisher Data', kind: 'Data analysis',
-    description: 'A Python data analysis project studying book and publisher data using Pandas and Matplotlib for exploratory analysis and data visualization.',
+  publishing: {
     details: 'Python, Pandas, Matplotlib, data science, analysis, graphs, data visualization, data cleaning, book publishing',
     skills: ['Python', 'Pandas', 'Matplotlib', 'Data analysis'],
     url: 'https://github.com/Jean2002mug/Data-science-final-project',
     terms: { Python: ['python'], Pandas: ['pandas', 'dataframe', 'data processing'], Matplotlib: ['matplotlib', 'visualization', 'chart', 'graph'], 'Data analysis': ['data', 'analytics', 'analysis', 'statistics'] },
   },
-  {
-    title: 'pytest-qt documentation', kind: 'Open source',
-    description: 'A documentation pull request explaining how a custom timeout affects waitUntil in asynchronous Qt interface tests.',
+  pytest: {
     details: 'Python, pytest-qt, Qt, test failures, asynchronous UI testing, technical documentation, open source',
     skills: ['Python', 'pytest-qt', 'Qt', 'Documentation'],
-    url: 'projects.php#pytest',
     terms: { Python: ['python'], 'pytest-qt': ['pytest', 'pytest-qt', 'unit testing'], Qt: ['qt', 'ui testing'], Documentation: ['documentation', 'technical writing', 'open source'] },
   },
-  {
+  attendify: {
     title: 'Attendify — Junior Software Developer', kind: 'Professional experience',
     description: 'Junior Software Developer experience contributing to childcare SaaS features, PHP and CodeIgniter development, SQL investigation, debugging, testing, and stakeholder support.',
     details: 'PHP, CodeIgniter, SQL, MySQL, MariaDB, database queries, web application, debugging, testing, GitLab, developer collaboration',
@@ -49,7 +46,27 @@ const PROJECTS = [
     url: 'about.php#work',
     terms: { PHP: ['php', 'backend', 'web app'], CodeIgniter: ['codeigniter', 'framework'], SQL: ['sql', 'mysql', 'mariadb', 'database'], Debugging: ['debug', 'bugs', 'troubleshooting', 'testing'], GitLab: ['gitlab', 'git', 'version control'] },
   },
-];
+};
+
+const catalog = JSON.parse(document.getElementById('project-catalog').textContent);
+const PROJECTS = Object.entries(catalog).map(([id, entry]) => {
+  const profile = matchingProfiles[id] ?? {};
+  const skills = profile.skills ?? entry.stack.split(/\s+\/\s+/);
+  const terms = Object.fromEntries(skills.map(skill => [skill, [skill]]));
+  for (const [skill, aliases] of Object.entries(profile.terms ?? {})) {
+    terms[skill] = [skill, ...aliases];
+  }
+  terms[entry.title] = [entry.title];
+  return {
+    title: profile.title ?? entry.title,
+    kind: profile.kind ?? entry.kind,
+    description: profile.description ?? entry.summary,
+    details: [entry.stack, entry.detail, profile.details].filter(Boolean).join('. '),
+    url: profile.url ?? (Object.keys(entry.links).length ? `projects.php#${encodeURIComponent(id)}` : null),
+    skills,
+    terms,
+  };
+});
 
 const form = document.getElementById('ai-form');
 const questionInput = document.getElementById('ai-question');
@@ -69,7 +86,7 @@ function matchingSkills(query, project) {
   return Object.entries(project.terms)
     .filter(([, synonyms]) => synonyms.some(word => {
       const escaped = normalize(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`, 'i').test(text);
+      return new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9+#])`, 'i').test(text);
     }))
     .map(([skill]) => skill);
 }
@@ -159,11 +176,14 @@ function renderCard(item, rank) {
     chip.textContent = skill;
     skillList.append(chip);
   }
-  const link = document.createElement('a');
-  link.href = project.url;
-  link.textContent = project.url.startsWith('https://') ? 'View source code' : 'Read portfolio notes';
-  if (project.url.startsWith('https://')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-  card.append(top, title, description, skillList, link);
+  card.append(top, title, description, skillList);
+  if (project.url) {
+    const link = document.createElement('a');
+    link.href = project.url;
+    link.textContent = project.url.startsWith('https://') ? 'View source code' : 'Read portfolio notes';
+    if (project.url.startsWith('https://')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+    card.append(link);
+  }
   return card;
 }
 

@@ -8,7 +8,20 @@
    <em>int</em> *field_lengths;
    <em>char</em> **fields;
 } record_t;</pre></div></div>
+<?php elseif (!empty($project['image'])): ?>
+  <div class="work-art other-art art-<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>">
+    <img src="assets/images/<?= rawurlencode($project['image']) ?>" alt="" loading="lazy">
+  </div>
+<?php elseif ($id === 'matoslog'): ?>
+  <div class="work-art log-art" aria-hidden="true">
+    <div class="log-sheet"><span>Workout log</span><strong>Back squat</strong>
+      <div>Set 01 <b>40 kg × 8</b></div><div>Set 02 <b>40 kg × 8</b></div>
+    </div>
+  </div>
 <?php else: ?>
-  <?php $art = ['pytest' => 'pytest.png', 'publishing' => 'AP data.webp', 'attendify' => 'Attendify_forum_logo.jpg']; ?>
-  <div class="work-art other-art art-<?= $id ?>"><img src="assets/images/<?= $art[$id] ?>" alt="" loading="lazy"></div>
+  <div class="work-art type-art" aria-hidden="true">
+    <div><span><?= htmlspecialchars($project['kind'], ENT_QUOTES, 'UTF-8') ?></span>
+      <strong><?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?></strong>
+    </div>
+  </div>
 <?php endif; ?>

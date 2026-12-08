@@ -1,6 +1,6 @@
 <?php
 $title = 'Software Developer';
-$description = 'Jean Michel Mugabe’s software portfolio, featuring Java desktop applications, scientific Python, and systems programming in C.';
+$description = 'Jean Michel Mugabe’s software portfolio, featuring an aircraft separation simulator, a Java sight-reading app, and a gravity calculator.';
 $projects = require __DIR__ . '/includes/projects-data.php';
 require __DIR__ . '/includes/header.php';
 ?>

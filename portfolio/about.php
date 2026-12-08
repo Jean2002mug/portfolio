@@ -62,11 +62,11 @@ require __DIR__ . '/includes/header.php';
       <section id="resume-projects" aria-labelledby="projects-title">
         <h2 id="projects-title">Selected projects</h2>
         <dl class="resume-projects">
-          <dt>AirSeparator</dt>
-          <dd>A C++ and React aircraft separation tool with interactive maps and AI-generated conflict explanations. It exposes REST APIs, includes automated tests, and runs in Docker.</dd>
+          <dt><a href="projects.php#airseparator">AirSeparator</a></dt>
+          <dd>A C++ and React aircraft separation tool with interactive maps, REST APIs, and automated tests. The Docker demo shows how the engine evaluates each pair of aircraft.</dd>
           <dt>Freshera Find</dt>
           <dd>An ASP.NET Core recommendation API that requests structured JSON from Gemini. Python evaluation tests check the responses.</dd>
-          <dt>MatosLog</dt>
+          <dt><a href="projects.php#matoslog">MatosLog</a></dt>
           <dd>An offline workout tracker for iOS and Android. It uses React Native, TypeScript, and SQLite for workout logs, timers, and history, with tests in Jest.</dd>
           <dt><a href="projects.php#sightreading">Sightreading App</a></dt>
           <dd>A JavaFX desktop application for sight-reading practice. It reads MIDI input in real time and ships as an installable build.</dd>

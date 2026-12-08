@@ -1,6 +1,7 @@
 <?php
 $title = 'Project Matcher';
 $description = 'Find examples of Jean Michel Mugabe’s work by skill or job description using local semantic or keyword matching.';
+$projects = require __DIR__ . '/includes/projects-data.php';
 require __DIR__ . '/includes/header.php';
 ?>
 <main id="main" class="wrap">
@@ -26,5 +27,6 @@ require __DIR__ . '/includes/header.php';
     <div class="resource-links"><a class="line-link" href="projects.php">All project notes</a><a class="line-link" href="about.php">Experience and background</a></div>
   </section>
 </main>
+<script type="application/json" id="project-catalog"><?= json_encode($projects, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
 <script type="module" src="assets/js/ai.js"></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>
